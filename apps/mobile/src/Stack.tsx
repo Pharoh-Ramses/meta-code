@@ -492,6 +492,13 @@ export function rootPathnameFromState(state: NavigationState): string {
   return path.startsWith("/") ? path : `/${path}`;
 }
 
+const QuestSpatialScene =
+  process.env.EXPO_PUBLIC_QUEST === "windows" && Platform.OS === "android"
+    ? (
+        require("./features/spatial/QuestSpatialScene.android") as typeof import("./features/spatial/QuestSpatialScene.android")
+      ).QuestSpatialScene
+    : null;
+
 function RootStackLayout(props: {
   readonly children: React.ReactNode;
   readonly state: NavigationState;
@@ -534,6 +541,7 @@ function RootStackLayout(props: {
               >
                 {props.children}
                 <HardwareKeyboardCommandOverlay />
+                {QuestSpatialScene && <QuestSpatialScene pathname={workspaceLocation.pathname} />}
               </AdaptiveWorkspaceLayout>
             </AndroidWorkspaceTabsProvider>
           </WorkspaceConnectionStatusProvider>
