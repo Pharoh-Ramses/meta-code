@@ -10,6 +10,13 @@ Object.assign(process.env, repoEnv);
 process.env.EXPO_NO_TYPESCRIPT_SETUP = "1";
 
 const APP_VARIANT = resolveAppVariant(repoEnv.APP_VARIANT);
+const quest = process.env.EXPO_PUBLIC_QUEST;
+if (quest !== undefined && quest !== "panel" && quest !== "windows" && quest !== "immersive") {
+  throw new Error("EXPO_PUBLIC_QUEST must be panel, windows, or immersive.");
+}
+const questPlugins: ExpoConfig["plugins"] = quest
+  ? [["./plugins/withQuestLayout.cjs", { mode: quest }]]
+  : [];
 const isIosPersonalTeamBuild = repoEnv.T3CODE_IOS_PERSONAL_TEAM === "1";
 const runtimeVersionPolicy =
   process.env.MOBILE_VERSION_POLICY ??
@@ -188,7 +195,7 @@ const config: ExpoConfig = {
     // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
     policy: runtimeVersionPolicy,
   },
-  orientation: "portrait",
+  orientation: quest ? "default" : "portrait",
   icon: appIcon,
   userInterfaceStyle: "automatic",
   updates: { enabled: false },
@@ -245,12 +252,16 @@ const config: ExpoConfig = {
     // JS back dispatch needs RN's Android 16 shim and withAndroidPredictiveBackCompat on Android 13-15.
     predictiveBackGestureEnabled: true,
     // expo-sensors declares this for its pedometer, which the app does not use.
-    blockedPermissions: ["android.permission.ACTIVITY_RECOGNITION"],
+    blockedPermissions: [
+      "android.permission.ACTIVITY_RECOGNITION",
+      ...(quest ? ["android.permission.SYSTEM_ALERT_WINDOW"] : []),
+    ],
   },
   web: {
     favicon: appIcon,
   },
   plugins: [
+    ...questPlugins,
     "expo-asset",
     [
       "expo-font",
@@ -364,7 +375,8 @@ const config: ExpoConfig = {
       "expo-build-properties",
       {
         android: {
-          minSdkVersion: 24,
+          minSdkVersion: quest ? 29 : 24,
+          ...(quest ? { buildArchs: ["arm64-v8a"] } : {}),
           // SDK 58 lacks Kotlin 2.3's runtime-inert annotation. R8 needs explicit InputMerger constructors for widgets.
           extraProguardRules: [
             "-dontwarn kotlin.MustUseReturnValues",
@@ -394,7 +406,7 @@ const config: ExpoConfig = {
     "./plugins/withAndroidPredictiveBackCompat.cjs",
     // MainActivity mods run in reverse order; extend the tablet-orientation override.
     "./plugins/withAndroidWindowDisplayMetrics.cjs",
-    "./plugins/withAndroidTabletOrientation.cjs",
+    ...(!quest ? ["./plugins/withAndroidTabletOrientation.cjs"] : []),
     "./plugins/withAndroidFreshLaunchIntent.cjs",
     ...(isIosPersonalTeamBuild ? ["./plugins/withoutIosPersonalTeamCapabilities.cjs"] : []),
   ],

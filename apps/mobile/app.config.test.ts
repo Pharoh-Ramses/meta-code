@@ -38,3 +38,10 @@ it.each([
     expect(config.extra?.eas?.projectId).toBeUndefined();
   },
 );
+
+it("rejects an unknown Quest target instead of building a regular Android app", async () => {
+  vi.stubEnv("EXPO_PUBLIC_QUEST", "1");
+  await expect(loadConfig()).rejects.toThrow(
+    "EXPO_PUBLIC_QUEST must be panel, windows, or immersive.",
+  );
+});
