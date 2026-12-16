@@ -49,6 +49,11 @@ module.exports = function withQuestLayout(config, { mode }) {
       return mod;
     }
 
+    manifest.$["xmlns:metavr"] = "http://schemas.meta.com/metavr-sdk";
+    manifest["metavr:uses-metavr-sdk"] = [
+      { $: { "metavr:minSdkVersion": "207", "metavr:targetSdkVersion": "207" } },
+    ];
+    manifest["uses-feature"].push({ $: { "android:glEsVersion": "0x00030001" } });
     for (const name of [
       "com.oculus.feature.PASSTHROUGH",
       "oculus.software.overlay_keyboard",

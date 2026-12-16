@@ -12,7 +12,7 @@ Use **panel** to test remote coding and **windows** to test spatial placement. E
 
 The requested parent is 880 × 720 dp. Two 320 dp windows and two 16 dp gaps bring the total to 1,552 × 720 dp. Home can choose a different size. Companions shrink with the remaining space and disappear when either would be narrower than 160 dp or the parent height falls outside 240–960 dp. If placement is unavailable, the client stays usable on its own.
 
-The [Meta Spatial SDK](https://developers.meta.com/vr/documentation/android-apps/spatial-sdk/add-spatial-sdk-to-app/) build uses version `0.15.0`. An [intent panel](https://developers.meta.com/vr/documentation/android-apps/spatial-sdk/spatial-sdk-2dpanel-registration/) hosts the Expo activity. The switch controls scene passthrough and the background. The Home companion windows are separate from this experiment.
+The [Meta Spatial SDK](https://developers.meta.com/vr/documentation/android-apps/spatial-sdk/add-spatial-sdk-to-app/) build uses version `0.15.0` and declares Horizon OS v207 as its minimum. An [intent panel](https://developers.meta.com/vr/documentation/android-apps/spatial-sdk/spatial-sdk-2dpanel-registration/) hosts the Expo activity. The switch controls scene passthrough and the background. The Home companion windows are separate from this experiment.
 
 ## Build a sideloadable APK
 
@@ -63,6 +63,8 @@ esac
 All three production builds share one application ID. Reinstalling with the same key replaces the previous build and retains its pairing. To test windows before pairing, install that target first or disconnect the environment in Settings.
 
 ## Connect to a real T3 Code session
+
+Use the HTTP(S) link or address and code below. The upstream **Open in app** button uses `t3code://`, which cannot launch Meta Code. The fork registers its own `metacode://` scheme.
 
 1. Put the host and headset on the same trusted LAN. On the host, open a test project in T3 Code and confirm a coding provider works. Leave the host running. The repository, terminal and provider credentials stay on the host.
 2. In T3 Code desktop, enable **Settings → Sharing & access → Network access**, let the app restart, then create a one-time pairing link. For a CLI host, run `t3 serve --lan` in one terminal and `t3 pair` in a second on the same computer. See [upstream remote access](./user/remote-access.md#pair-over-a-lan-or-private-network).

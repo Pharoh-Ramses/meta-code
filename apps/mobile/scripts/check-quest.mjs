@@ -31,6 +31,14 @@ const launchers = app.activity.filter((activity) =>
 NodeAssert.equal(launchers.length, 1);
 NodeAssert.equal(launchers[0].$["android:name"].endsWith(".ImmersiveActivity"), immersive);
 NodeAssert.equal(main.$["android:allowEmbedded"] === "true", immersive);
+NodeAssert.equal(
+  manifest["metavr:uses-metavr-sdk"]?.[0].$["metavr:minSdkVersion"],
+  immersive ? "207" : undefined,
+);
+if (!immersive) {
+  NodeAssert.equal(main.layout[0].$["android:defaultWidth"], "880dp");
+  NodeAssert.equal(main.layout[0].$["android:defaultHeight"], "720dp");
+}
 NodeAssert.ok(
   app["meta-data"].some(
     ({ $ }) =>
